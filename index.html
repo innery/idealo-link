@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Yönlendiriliyor…</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e5e7ef;--a:#4f46e5;--b:#7c3aed;--bad:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d14;--card:#141826;--text:#e8eaf2;--muted:#9aa3b8;--line:#232838;--a:#818cf8;--b:#a78bfa;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--text);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.box{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 26px;text-align:center}
+.logo{width:46px;height:46px;border-radius:13px;margin:0 auto 16px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:21px;
+  background:linear-gradient(135deg,var(--a),var(--b))}
+.spin{width:22px;height:22px;margin:14px auto 0;border:3px solid var(--line);border-top-color:var(--a);border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+p{color:var(--muted);margin:6px 0 0;font-size:14px} .bad{color:var(--bad)}
+a.btn{display:inline-block;margin-top:16px;padding:10px 18px;border-radius:10px;color:#fff;text-decoration:none;font-weight:600;
+  background:linear-gradient(135deg,var(--a),var(--b))}
+</style>
+</head>
+<body>
+<div class="box"><div class="logo">i</div><b id="t">Bağlanılıyor…</b><p id="m">Güncel adres alınıyor</p><div class="spin" id="sp"></div><div id="x"></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const fail = (msg, url) => { $("sp").remove(); $("t").textContent = "Ulaşılamıyor"; $("t").className = "bad"; $("m").textContent = msg;
+  if (url) { const a = document.createElement("a"); a.className = "btn"; a.href = url; a.rel = "noreferrer"; a.textContent = "Yine de dene"; $("x").appendChild(a); } };
+(async () => {
+  let info;
+  try {
+    const r = await fetch("https://api.github.com/repos/innery/idealo-link/contents/url.json?t=" + Date.now(),
+      {headers: {"Accept": "application/vnd.github.raw+json"}, cache: "no-store"});
+    if (!r.ok) throw new Error(r.status);
+    info = await r.json();
+  } catch (e) { fail("Adres okunamadı. Birkaç dakika sonra tekrar deneyin."); return; }
+  if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(info.url || "")) { fail("Kayıtlı adres geçersiz."); return; }
+  $("m").textContent = "Son güncelleme: " + new Date(info.updated).toLocaleString("tr-TR");
+  try { await fetch(info.url + "/login", {mode: "no-cors", cache: "no-store"}); }
+  catch (e) { fail("Evdeki bilgisayar kapalı ya da program çalışmıyor olabilir.", info.url); return; }
+  location.replace(info.url + "/");
+})();
+</script>
+</body>
+</html>
